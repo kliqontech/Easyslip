@@ -44,6 +44,52 @@ const SalarySlip = () => {
 
   const componentRef = useRef();
 
+  // Enhanced helper function to format date in Indian format (DD/MM/YYYY)
+  const formatIndianDate = (dateString) => {
+    if (!dateString) return '';
+    
+    try {
+      const date = new Date(dateString);
+      
+      // Check if the date is valid
+      if (isNaN(date.getTime())) {
+        return '';
+      }
+      
+      const day = String(date.getDate()).padStart(2, '0');
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const year = date.getFullYear();
+      
+      return `${day}/${month}/${year}`;
+    } catch (error) {
+      console.error('Error formatting date:', error);
+      return '';
+    }
+  };
+
+  // Helper function to convert DD/MM/YYYY to YYYY-MM-DD for input fields
+  const formatDateForInput = (dateString) => {
+    if (!dateString) return '';
+    
+    // If it's already in YYYY-MM-DD format, return as is
+    if (dateString.includes('-') && dateString.length === 10) {
+      return dateString;
+    }
+    
+    // If it's in DD/MM/YYYY format, convert to YYYY-MM-DD
+    if (dateString.includes('/')) {
+      const parts = dateString.split('/');
+      if (parts.length === 3) {
+        const day = parts[0].padStart(2, '0');
+        const month = parts[1].padStart(2, '0');
+        const year = parts[2];
+        return `${year}-${month}-${day}`;
+      }
+    }
+    
+    return dateString;
+  };
+
   // Optimized PDF generation function with reduced file size
   const handleDownloadPDF = () => {
     const element = componentRef.current;
@@ -291,13 +337,17 @@ const SalarySlip = () => {
             />
           </div>
           <div className="form-group">
-            <label>Date of Joining</label>
+            <label>Date of Joining (DD/MM/YYYY)</label>
             <input
               type="date"
               name="dateOfJoining"
-              value={formData.dateOfJoining}
+              value={formatDateForInput(formData.dateOfJoining)}
               onChange={handleInputChange}
+              placeholder="Select date of joining"
             />
+            {formData.dateOfJoining && (
+              <small className="date-preview">Preview: {formatIndianDate(formData.dateOfJoining)}</small>
+            )}
           </div>
         </div>
         <div className="form-row">
@@ -393,17 +443,20 @@ const SalarySlip = () => {
             />
           </div>
         </div>
-        {/* Bank Transaction Date Field */}
+        {/* Bank Transaction Date Field with Indian format preview */}
         <div className="form-row">
           <div className="form-group">
-            <label>Bank Transaction Date</label>
+            <label>Bank Transaction Date (DD/MM/YYYY)</label>
             <input
               type="date"
               name="bankTransactionDate"
-              value={formData.bankTransactionDate}
+              value={formatDateForInput(formData.bankTransactionDate)}
               onChange={handleInputChange}
               placeholder="Select bank transaction date"
             />
+            {formData.bankTransactionDate && (
+              <small className="date-preview">Preview: {formatIndianDate(formData.bankTransactionDate)}</small>
+            )}
           </div>
         </div>
       </div>
@@ -570,7 +623,7 @@ const SalarySlip = () => {
               </div>
               <div className="detail-group">
                 <label>Date of Joining:</label>
-                <span>{formData.dateOfJoining && new Date(formData.dateOfJoining).toLocaleDateString()}</span>
+                <span>{formatIndianDate(formData.dateOfJoining)}</span>
               </div>
             </div>
             <div className="detail-row">
@@ -595,7 +648,7 @@ const SalarySlip = () => {
             </div>
           </div>
 
-          {/* Attendance Details Section in Preview */}
+          {/* Attendance Details Section in Preview with Indian Date Format */}
           <div className="employee-details">
             <div className="detail-row">
               <div className="detail-group">
@@ -617,11 +670,11 @@ const SalarySlip = () => {
                 <span>{formData.lopDays}</span>
               </div>
             </div>
-            {/* Display Bank Transaction Date in Preview */}
+            {/* Display Bank Transaction Date in Preview with Indian format */}
             <div className="detail-row">
               <div className="detail-group">
                 <label>Transaction Date:</label>
-                <span>{formData.bankTransactionDate && new Date(formData.bankTransactionDate).toLocaleDateString()}</span>
+                <span>{formatIndianDate(formData.bankTransactionDate)}</span>
               </div>
             </div>
           </div>
